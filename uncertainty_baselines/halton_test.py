@@ -46,6 +46,24 @@ class HaltonTest(absltest.TestCase):
     self.assertLen(sequence, 100)
     self.assertLen(sequence[0], 4)
 
+  def testShuffledSeedWithDefaultPrime(self):
+    base = halton.generate_primes(1000)[-2]
+    digits = list(range(base))
+    digits[1], digits[2] = digits[2], digits[1]
+    sequence = halton.generate_sequence(
+        num_samples=2,
+        num_dims=1,
+        skip=0,
+        per_dim_shift=False,
+        shuffle_sequence=False,
+        shuffled_seed_sequence=[digits])
+    self.assertEqual(sequence, [(2 / base,), (1 / base,)])
+
+  def testInvalidSeedLengthWithDefaultPrime(self):
+    with self.assertRaises(ValueError):
+      halton.generate_sequence(
+          num_samples=1, num_dims=1, shuffled_seed_sequence=[[0]])
+
   def testUniformness(self):
     """Perform a Kolmogorov-Smirnov test to check for sufficient uniformness."""
     alpha = 0.1
